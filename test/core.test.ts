@@ -219,8 +219,8 @@ test("event trace queries follow the causal tree in order, combine with filters 
 		fs.rmSync(dir, { recursive: true, force: true });
 	});
 	const bus = new Bus(db, createLogger("silent"));
-	const indexes = (db.prepare("PRAGMA index_list('events')").all() as Array<{ name: string }>).map((r) => r.name);
-	assert.ok(indexes.includes("events_cause"), "events_cause index is created on events(cause)");
+	const causeIndex = (db.prepare("PRAGMA index_list('events')").all() as Array<{ name: string; partial: number }>).find((r) => r.name === "events_cause");
+	assert.equal(causeIndex?.partial, 1, "events_cause is a partial index on events(cause) WHERE cause IS NOT NULL");
 
 	const root = bus.publish("in/mail", { n: 0 });
 	const unrelated = bus.publish("other/root", { n: 99 });
